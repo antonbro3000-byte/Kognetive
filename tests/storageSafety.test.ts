@@ -1,0 +1,8 @@
+// @vitest-environment jsdom
+import { beforeEach, expect, it, vi } from 'vitest';
+import { storage } from '../src/services/storage';
+beforeEach(()=>localStorage.clear());
+it('does not overwrite unreadable history with an empty fallback',()=>{const key='mind-performance:arithmetic';localStorage.setItem(key,'{broken');expect(storage.hasStorageProblem()).toBe(true);expect(storage.getArithmetic()).toEqual({active:null,sessions:[]});expect(storage.saveArithmetic({active:null,sessions:[]})).toBe(false);expect(localStorage.getItem(key)).toBe('{broken');});
+it('protects history when JSON has an incompatible shape',()=>{const key='mind-performance:program';localStorage.setItem(key,'{"sessions":null}');expect(storage.hasStorageProblem()).toBe(true);expect(storage.saveProgram({startDate:null,moved:{},sessions:[],active:null})).toBe(false);expect(localStorage.getItem(key)).toBe('{"sessions":null}');});
+it('refuses writes when stored history cannot be read',()=>{const spy=vi.spyOn(Storage.prototype,'getItem').mockImplementation(()=>{throw new Error('blocked');});expect(storage.hasStorageProblem()).toBe(true);expect(storage.saveArithmetic({active:null,sessions:[]})).toBe(false);spy.mockRestore();});
+it('preserves existing history when saving a new active session',()=>{const original={active:null,sessions:[{id:'previous'}]};localStorage.setItem('mind-performance:arithmetic',JSON.stringify(original));const read=storage.getArithmetic();expect(storage.saveArithmetic({...read,active:null})).toBe(true);expect(JSON.parse(localStorage.getItem('mind-performance:arithmetic')!).sessions).toEqual(original.sessions);});

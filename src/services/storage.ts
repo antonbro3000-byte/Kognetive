@@ -6,9 +6,25 @@ import type { DecisionData } from '../types/decision';
 import type { LogicData } from '../types/logic';
 import type { ExerciseResult, Profile, ProgramState, ReactionData, ChoiceData, ImpulseData, PatternData, DetectData } from '../types';
 const prefix = 'mind-performance:';
-function read<T>(key: string, fallback: T): T { try { const value = localStorage.getItem(prefix + key); return value ? JSON.parse(value) as T : fallback; } catch { return fallback; } }
-function write<T>(key: string, value: T): boolean { try { localStorage.setItem(prefix + key, JSON.stringify(value)); return true; } catch { return false; } }
+// Never replace unreadable or structurally invalid stored data with an empty fallback.
+function compatible(value:unknown, example:unknown):boolean {
+ if(Array.isArray(example))return Array.isArray(value);
+ if(example && typeof example==='object'){
+  if(!value || typeof value!=='object' || Array.isArray(value))return false;
+  const expected=example as Record<string,unknown>, actual=value as Record<string,unknown>;
+  // Existing versions may omit optional fields, but completed history must be an array.
+  if(Array.isArray(expected.sessions)&&!Array.isArray(actual.sessions))return false;
+  return true;
+ }
+ return typeof value===typeof example;
+}
+function read<T>(key: string, fallback: T): T { try { const value = localStorage.getItem(prefix + key); if(value===null)return fallback; const parsed:unknown=JSON.parse(value); return compatible(parsed,fallback)?parsed as T:fallback; } catch { return fallback; } }
+function write<T>(key: string, value: T): boolean { try { const existing=localStorage.getItem(prefix + key); if(existing!==null && !compatible(JSON.parse(existing),value))return false; localStorage.setItem(prefix + key, JSON.stringify(value)); return true; } catch { return false; } }
+const historyKeys=['arithmetic','complex-challenges','working-memory','switching','decisions','logic','detect-errors','patterns','impulse-control','choice-reaction','simple-reaction','program'];
+function storageProblem():boolean {try { for(const key of historyKeys){const raw=localStorage.getItem(prefix+key);if(raw!==null&&!compatible(JSON.parse(raw),{sessions:[]}))return true;}const raw=localStorage.getItem(prefix+'results');if(raw!==null&&!Array.isArray(JSON.parse(raw)))return true;return false;}catch{return true;}}
+
 export const storage = {
+  hasStorageProblem: storageProblem,
   getArithmetic: () => read<ArithmeticData>('arithmetic', {active:null,sessions:[]}),
   saveArithmetic: (data:ArithmeticData) => write('arithmetic', data),
   getChallenges: () => read<ChallengeData>('complex-challenges', { active: null, sessions: [] }),
