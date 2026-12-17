@@ -42,4 +42,10 @@ export const exercises: ExerciseModule[] = [{
  difficulties:['beginner','intermediate','advanced'], parameters:{scenarios:5,minSeconds:30,maxSeconds:90},
  scoring:{description:'Четыре критерия по 0–2 балла; скорость решения учитывается отдельно.',calculate:(input)=>Number(input)},
  getHistory:()=>storage.getResults().filter(r=>r.exerciseId==='decisions-pressure'),
+}, {
+ id:'switching-thinking', title:'Переключение мышления', description:'Меняй правило и адаптируйся к новым условиям.', skill:'focus',
+ instructions:['Запомни правило и выбирай левый или правый ответ.','Подтверди каждое уведомление о смене правила.','Сравни точность и время до и после переключения.'],
+ difficulties:['beginner','intermediate','advanced'], parameters:{tasks:24,blocks:4},
+ scoring:{description:'Точность, ошибки переключения и разница времени первого и обычных ответов.',calculate:(input)=>Number(input)},
+ getHistory:()=>storage.getResults().filter(r=>r.exerciseId==='switching-thinking'),
 }];
