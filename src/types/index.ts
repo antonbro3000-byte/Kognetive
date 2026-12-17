@@ -43,3 +43,10 @@ export interface PatternTask { id: string; kind: PatternKind; difficulty: Patter
 export interface PatternAttempt { taskId: string; selectedId: string | null; correct: boolean; timedOut: boolean; elapsedMs: number; hintUsed: boolean; completedAt: string }
 export interface PatternSession { id: string; startedAt: string; completedAt: string | null; tasks: PatternTask[]; attempts: PatternAttempt[]; phase: 'question' | 'paused' | 'feedback'; remainingMs: number; runningSince: number | null; hintUsed: boolean }
 export interface PatternData { active: PatternSession | null; sessions: PatternSession[] }
+
+export type DetectMode = 'odd' | 'error' | 'contradiction' | 'filter';
+export interface DetectOption { id: string; label: string; figure?: PatternFigure }
+export interface DetectTask { id: string; mode: DetectMode; level: 1 | 2 | 3; prompt: string; context: string[]; options: DetectOption[]; correctIds: string[]; multiple: boolean; explanation: string; timeLimitMs: number }
+export interface DetectAttempt { taskId: string; selectedIds: string[]; correct: boolean; timedOut: boolean; skipped: boolean; elapsedMs: number; falsePositives: number; missedRelevant: number; completedAt: string }
+export interface DetectSession { id: string; startedAt: string; completedAt: string | null; tasks: DetectTask[]; attempts: DetectAttempt[]; phase: 'question' | 'paused' | 'feedback'; remainingMs: number; runningSince: number | null; selectedIds: string[] }
+export interface DetectData { active: DetectSession | null; sessions: DetectSession[] }

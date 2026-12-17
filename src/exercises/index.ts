@@ -24,4 +24,10 @@ export const exercises: ExerciseModule[] = [{
  difficulties:['beginner','intermediate','advanced'], parameters:{tasks:15,questionsPerLevel:5},
  scoring:{description:'Точность, время решения, подсказки и ошибки.',calculate:(input)=>Number(input)},
  getHistory:()=>storage.getResults().filter(r=>r.exerciseId==='pattern-search'),
+}, {
+ id:'detect-errors', title:'Поиск ошибок и противоречий', description:'Выявляй лишнее, ошибки, противоречия и нужную информацию.', skill:'analysis',
+ instructions:['Изучи условие и предложенные данные.','Выбери ответ или все необходимые пункты.','После решения ознакомься с объяснением.'],
+ difficulties:['beginner','intermediate','advanced'], parameters:{tasks:12,perMode:3},
+ scoring:{description:'Точность, время, пропуски, ложные срабатывания и результаты по режимам.',calculate:(input)=>Number(input)},
+ getHistory:()=>storage.getResults().filter(r=>r.exerciseId==='detect-errors'),
 }];
