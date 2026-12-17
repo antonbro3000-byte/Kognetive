@@ -32,6 +32,7 @@ export const storage = {
   saveProgram: (program: ProgramState) => write('program', program),
   getProfile: () => read<Profile>('profile', { name: '', goal: '' }),
   saveProfile: (profile: Profile) => write('profile', profile),
+  getStandaloneResults: () => read<ExerciseResult[]>('results', []),
   getResults: () => {
     const data = read<ReactionData>('simple-reaction', { active: null, sessions: [] });
     const sessions = [...data.sessions, ...(data.active ? [data.active] : [])];
