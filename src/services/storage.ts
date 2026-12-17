@@ -1,8 +1,11 @@
+import type { LogicData } from '../types/logic';
 import type { ExerciseResult, Profile, ProgramState, ReactionData, ChoiceData, ImpulseData, PatternData, DetectData } from '../types';
 const prefix = 'mind-performance:';
 function read<T>(key: string, fallback: T): T { try { const value = localStorage.getItem(prefix + key); return value ? JSON.parse(value) as T : fallback; } catch { return fallback; } }
 function write<T>(key: string, value: T): boolean { try { localStorage.setItem(prefix + key, JSON.stringify(value)); return true; } catch { return false; } }
 export const storage = {
+  getLogic: () => read<LogicData>('logic', { active: null, sessions: [] }),
+  saveLogic: (data: LogicData) => write('logic', data),
   getDetect: () => read<DetectData>('detect-errors', { active: null, sessions: [] }),
   saveDetect: (data: DetectData) => write('detect-errors', data),
   getPatterns: () => read<PatternData>('patterns', { active: null, sessions: [] }),
@@ -29,7 +32,9 @@ export const storage = {
     const patternResults: ExerciseResult[] = [...patterns.sessions, ...(patterns.active ? [patterns.active] : [])].flatMap(session => session.attempts.filter(a => a.correct).map(a => ({id:a.taskId + ':' + session.id, exerciseId:'pattern-search', completedAt:a.completedAt, score:Math.round(a.elapsedMs), durationSeconds:a.elapsedMs/1000, difficulty:session.tasks.find(t=>t.id===a.taskId)?.difficulty==='simple'?'beginner':session.tasks.find(t=>t.id===a.taskId)?.difficulty==='medium'?'intermediate':'advanced'})));
     const detection = read<DetectData>('detect-errors', { active: null, sessions: [] });
     const detectionResults: ExerciseResult[] = [...detection.sessions, ...(detection.active ? [detection.active] : [])].flatMap(session => session.attempts.filter(a => a.correct).map(a => ({id:session.id+':'+a.taskId,exerciseId:'detect-errors',completedAt:a.completedAt,score:Math.round(a.elapsedMs),durationSeconds:a.elapsedMs/1000,difficulty:session.tasks.find(t=>t.id===a.taskId)?.level===1?'beginner':session.tasks.find(t=>t.id===a.taskId)?.level===2?'intermediate':'advanced'})));
-    return [...read<ExerciseResult[]>('results', []), ...attempts, ...choiceResults, ...impulseResults, ...patternResults, ...detectionResults].sort((a,b) => a.completedAt.localeCompare(b.completedAt));
+    const logic = read<LogicData>('logic', { active: null, sessions: [] });
+    const logicResults: ExerciseResult[] = [...logic.sessions, ...(logic.active ? [logic.active] : [])].flatMap(session => session.attempts.filter(a => a.correct).map(a => ({id:session.id+':'+a.taskId,exerciseId:'logical-thinking',completedAt:a.completedAt,score:Math.round(a.elapsedMs),durationSeconds:a.elapsedMs/1000,difficulty:session.tasks.find(t=>t.id===a.taskId)?.level ?? 'beginner'})));
+    return [...read<ExerciseResult[]>('results', []), ...attempts, ...choiceResults, ...impulseResults, ...patternResults, ...detectionResults, ...logicResults].sort((a,b) => a.completedAt.localeCompare(b.completedAt));
   },
   saveResult: (result: ExerciseResult) => write('results', [...read<ExerciseResult[]>('results', []), result]),
 };

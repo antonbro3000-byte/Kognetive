@@ -30,4 +30,10 @@ export const exercises: ExerciseModule[] = [{
  difficulties:['beginner','intermediate','advanced'], parameters:{tasks:12,perMode:3},
  scoring:{description:'Точность, время, пропуски, ложные срабатывания и результаты по режимам.',calculate:(input)=>Number(input)},
  getHistory:()=>storage.getResults().filter(r=>r.exerciseId==='detect-errors'),
+}, {
+ id:'logical-thinking', title:'Логическое мышление', description:'Строй выводы и проверяй условия и ограничения.', skill:'logic',
+ instructions:['Прочитай условия задачи.','Выбери вывод, который обязательно следует, или допустимое решение.','После ответа изучи подробное объяснение.'],
+ difficulties:['beginner','intermediate','advanced'], parameters:{tasks:10},
+ scoring:{description:'Точность, время решения, ошибки и подсказки.',calculate:(input)=>Number(input)},
+ getHistory:()=>storage.getResults().filter(r=>r.exerciseId==='logical-thinking'),
 }];
