@@ -49,12 +49,12 @@ export function generateTask(kind:PatternKind,difficulty:PatternDifficulty,index
  const description=kind==='visual'?`${axis[0].toUpperCase()+axis.slice(1)} повторяется циклом из трёх элементов.`:difficulty==='hard'?'Форма повторяется каждые три, цвет — каждые четыре, размер чередуется.':`Форма повторяется каждые ${difficulty==='simple'?'два':'три'}, цвет — каждые ${difficulty==='simple'?'три':'два'} элемента.`;
  return {...base,prompt:kind==='visual'?`Меняется только ${axis}; его значения повторяются циклом из трёх. Какая фигура следующая?`:`Каждый параметр меняется независимо. ${description} Выбери следующую фигуру.`,sequence:seq,options,correctId:options.find(o=>o.figure&&sameFigure(o.figure,answer))!.id,explanation:`${description} Следующая фигура: ${figureLabel(answer)}.`,hint:kind==='visual'?`Посмотри на ${difficulty==='simple'?'форму':difficulty==='medium'?'цвет':'расположение'} первого и четвёртого элементов.`:'Рассмотри каждый параметр по отдельности и найди его цикл.'};
 }
-/** A question is the rule category and its visible sequence, not the shuffled answers. */
-export function patternFingerprint(task:PatternTask):string {return JSON.stringify([task.kind,task.sequence]);}
+/** Numeric sequences are identified by their visible values across both number categories. */
+export function patternFingerprint(task:PatternTask):string {return JSON.stringify([task.kind==='number'||task.kind==='arithmetic'?'numeric':task.kind,task.sequence]);}
 function fallbackRandom(seed:number) {let state=seed>>>0;return (max:number)=>{state^=state<<13;state^=state>>>17;state^=state<<5;return (state>>>0)%max;};}
-export function generatePatternSession(random:(n:number)=>number = randomInt, previouslyUsed:PatternTask[] = []):PatternTask[] {
+export function generatePatternSession(random:(n:number)=>number = randomInt, previouslyUsed:PatternTask[] = [], previouslySeen:string[] = []):PatternTask[] {
  const difficulties:PatternDifficulty[]=['simple','medium','hard'];const kinds:PatternKind[]=['number','arithmetic','letters','visual','combined'];
- const used=new Set(previouslyUsed.map(patternFingerprint));const output:PatternTask[]=[];
+ const used=new Set([...previouslySeen,...previouslyUsed.map(patternFingerprint)]);const output:PatternTask[]=[];
  for(const difficulty of difficulties) for(const kind of shuffled(kinds,random)) {
   let candidate:PatternTask|undefined;
   for(let i=0;i<80;i++){const trial=generateTask(kind,difficulty,output.length,random);if(!used.has(patternFingerprint(trial))){candidate=trial;break;}}

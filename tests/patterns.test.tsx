@@ -18,6 +18,12 @@ describe('Генератор закономерностей',()=>{
   for(let i=0;i<110;i++){const next=generatePatternSession(random,used);for(const task of next){const key=patternFingerprint(task);expect(fingerprints.has(key)).toBe(false);fingerprints.add(key);}used.push(...next);}
   for(const difficulty of ['simple','medium','hard'])for(const kind of ['number','arithmetic','letters','visual','combined'])expect(used.filter(t=>t.kind===kind&&t.difficulty===difficulty)).toHaveLength(110);
  });
+ it('does not reuse visible numeric sequences across the two numeric categories',()=>{
+  const used:ReturnType<typeof generatePatternSession>=[], seen=new Set<string>(),rand=seeded(2026);for(let i=0;i<110;i++){const batch=generatePatternSession(rand,used);for(const task of batch.filter(t=>t.kind==='number'||t.kind==='arithmetic')){const visible=JSON.stringify(task.sequence);expect(seen.has(visible)).toBe(false);seen.add(visible);}used.push(...batch);}expect(seen.size).toBe(660);
+ });
+ it('recognises that distinct numeric sequences can still use the same multiplier',()=>{
+  const rand=seeded(923),used:ReturnType<typeof generatePatternSession>=[],multipliers:number[]=[];for(let i=0;i<3;i++){const batch=generatePatternSession(rand,used),t=batch.find(t=>t.kind==='number'&&t.difficulty==='simple')!;const values=t.sequence.map(Number);multipliers.push(values[1]/values[0]);used.push(...batch);}expect(new Set(multipliers).size).toBeLessThan(3);expect(new Set(used.filter(t=>t.kind==='number'&&t.difficulty==='simple').map(t=>JSON.stringify(t.sequence))).size).toBe(3);
+ });
  it('avoids old tasks even when the random source always returns the same value',()=>{
   const random=()=>0;const first=generatePatternSession(random);const second=generatePatternSession(random,first);const seen=new Set(first.map(patternFingerprint));expect(second.every(t=>!seen.has(patternFingerprint(t)))).toBe(true);
  });
@@ -38,6 +44,12 @@ describe('Сессия закономерностей',()=>{
  it('uses persisted session history to avoid repeats after reopening',()=>{
   const previous=makeSession();previous.completedAt='2026-01-02';storage.savePatterns({active:null,sessions:[previous]});mount();fireEvent.click(screen.getByText('Начать'));
   const current=storage.getPatterns().active!;const old=new Set(previous.tasks.map(patternFingerprint));expect(current.tasks).toHaveLength(15);expect(current.tasks.every(t=>!old.has(patternFingerprint(t)))).toBe(true);
+ });
+ it('keeps issued sequences after restart, including when the active session predates the ledger',()=>{
+  const previous=makeSession();storage.savePatterns({active:previous,sessions:[]});const view=mount();fireEvent.click(screen.getByRole('button',{name:'Начать заново'}));fireEvent.click(screen.getByRole('button',{name:'Да, начать заново'}));const saved=storage.getPatterns();expect(saved.active).toBeNull();expect(saved.seen).toEqual(expect.arrayContaining(previous.tasks.map(patternFingerprint)));view.unmount();mount();fireEvent.click(screen.getByText('Начать'));const next=storage.getPatterns().active!;const oldNumbers=new Set(previous.tasks.filter(t=>t.kind==='number'||t.kind==='arithmetic').map(t=>JSON.stringify(t.sequence)));expect(next.tasks.filter(t=>t.kind==='number'||t.kind==='arithmetic').every(t=>!oldNumbers.has(JSON.stringify(t.sequence)))).toBe(true);
+ });
+ it('preserves the issued-sequence ledger after a completed session',()=>{
+  const s=makeSession(),seen=s.tasks.map(patternFingerprint);s.attempts=s.tasks.map(t=>({taskId:t.id,selectedId:t.correctId,correct:true,timedOut:false,elapsedMs:1,hintUsed:false,completedAt:'2026-01-01'}));s.phase='feedback';storage.savePatterns({active:s,sessions:[],seen});mount();fireEvent.click(screen.getByText('Посмотреть итоги'));expect(storage.getPatterns().seen).toEqual(seen);
  });
  it('persists hint and answer exactly once and shows the explanation',()=>{
   const s=makeSession();storage.savePatterns({active:s,sessions:[]});mount();fireEvent.click(screen.getByText('Продолжить'));
