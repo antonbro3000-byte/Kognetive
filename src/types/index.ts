@@ -17,3 +17,7 @@ export interface Profile { name: string; goal: string }
 export interface SessionRecord { id: string; planId?: string; title: string; completedAt: string; elapsedSeconds: number; source: 'timer' | 'manual' }
 export interface ActiveSession { planId?: string; title: string; elapsedSeconds: number; runningSince: number | null }
 export interface ProgramState { startDate: string | null; moved: Record<string, string>; sessions: SessionRecord[]; active: ActiveSession | null }
+
+export interface ReactionAttempt { id: string; number: number; completedAt: string; reactionMs: number | null; falseStart: boolean }
+export interface ReactionSession { id: string; difficulty: Difficulty; target: number; startedAt: string; completedAt: string | null; attempts: ReactionAttempt[] }
+export interface ReactionData { active: ReactionSession | null; sessions: ReactionSession[] }

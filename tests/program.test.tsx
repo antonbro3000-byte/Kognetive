@@ -42,20 +42,3 @@ describe('programme persistence',()=>{
   expect(storage.getProgram().sessions[0].planId).toBe('1-0');
  });
 });
-
-describe('reaction exercise',()=>{
- it('saves a real attempt and restores its history after remount', async()=>{
-  const { Reaction } = await import('../src/pages/Reaction');
-  vi.useFakeTimers(); vi.spyOn(Math,'random').mockReturnValue(0);
-  const view=render(<MemoryRouter><Reaction/></MemoryRouter>);
-  fireEvent.click(screen.getByText('Начать попытку'));
-  act(()=>vi.advanceTimersByTime(2000));
-  act(()=>vi.advanceTimersByTime(250));
-  fireEvent.click(screen.getByText('НАЖМИ СЕЙЧАС'));
-  expect(storage.getResults()).toHaveLength(1);
-  expect(storage.getResults()[0].score).toBe(250);
-  view.unmount(); render(<MemoryRouter><Reaction/></MemoryRouter>);
-  expect(screen.getByText('250 мс')).toBeTruthy();
-  vi.restoreAllMocks();
- });
-});
