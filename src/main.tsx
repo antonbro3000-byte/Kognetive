@@ -7,5 +7,6 @@ import { Profile, Stats, Testing, Training } from './pages/Pages';
 import { Program } from './pages/Program';
 import { Session } from './pages/Session';
 import { Reaction } from './pages/Reaction';
+import { ChoiceReaction } from './pages/ChoiceReaction';
 import './style.css';
-ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><BrowserRouter><Routes><Route element={<Layout/>}><Route index element={<Dashboard/>}/><Route path="training" element={<Training/>}/><Route path="training/reaction-signal" element={<Reaction/>}/><Route path="session" element={<Session/>}/><Route path="program" element={<Program/>}/><Route path="stats" element={<Stats/>}/><Route path="testing" element={<Testing/>}/><Route path="profile" element={<Profile/>}/><Route path="*" element={<Dashboard/>}/></Route></Routes></BrowserRouter></React.StrictMode>);
+ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><BrowserRouter><Routes><Route element={<Layout/>}><Route index element={<Dashboard/>}/><Route path="training" element={<Training/>}/><Route path="training/reaction-signal" element={<Reaction/>}/><Route path="training/choice-reaction" element={<ChoiceReaction/>}/><Route path="session" element={<Session/>}/><Route path="program" element={<Program/>}/><Route path="stats" element={<Stats/>}/><Route path="testing" element={<Testing/>}/><Route path="profile" element={<Profile/>}/><Route path="*" element={<Dashboard/>}/></Route></Routes></BrowserRouter></React.StrictMode>);

@@ -21,3 +21,10 @@ export interface ProgramState { startDate: string | null; moved: Record<string, 
 export interface ReactionAttempt { id: string; number: number; completedAt: string; reactionMs: number | null; falseStart: boolean }
 export interface ReactionSession { id: string; difficulty: Difficulty; target: number; startedAt: string; completedAt: string | null; attempts: ReactionAttempt[] }
 export interface ReactionData { active: ReactionSession | null; sessions: ReactionSession[] }
+
+export type ChoiceSignal = 'red' | 'green' | 'blue' | 'yellow';
+export type ChoiceAction = 'left' | 'right' | 'center' | 'extra';
+export type ChoiceOutcome = 'correct' | 'incorrect' | 'missed' | 'early';
+export interface ChoiceAttempt { id: string; stage: 'practice' | 'main'; number: number; signal: ChoiceSignal; action: ChoiceAction | null; outcome: ChoiceOutcome; reactionMs: number | null; completedAt: string }
+export interface ChoiceSession { id: string; difficulty: Difficulty; startedAt: string; completedAt: string | null; practice: ChoiceAttempt[]; attempts: ChoiceAttempt[] }
+export interface ChoiceData { active: ChoiceSession | null; sessions: ChoiceSession[] }
