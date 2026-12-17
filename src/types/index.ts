@@ -28,3 +28,9 @@ export type ChoiceOutcome = 'correct' | 'incorrect' | 'missed' | 'early';
 export interface ChoiceAttempt { id: string; stage: 'practice' | 'main'; number: number; signal: ChoiceSignal; action: ChoiceAction | null; outcome: ChoiceOutcome; reactionMs: number | null; completedAt: string }
 export interface ChoiceSession { id: string; difficulty: Difficulty; startedAt: string; completedAt: string | null; practice: ChoiceAttempt[]; attempts: ChoiceAttempt[] }
 export interface ChoiceData { active: ChoiceSession | null; sessions: ChoiceSession[] }
+
+export type ImpulseLevel = 1 | 2 | 3 | 4;
+export type ImpulseOutcome = 'hit' | 'omission' | 'commission' | 'inhibition';
+export interface ImpulseAttempt { id: string; stage: 'practice' | 'main'; number: number; color: 'green' | 'red'; go: boolean; outcome: ImpulseOutcome; reactionMs: number | null; completedAt: string; reversed: boolean }
+export interface ImpulseSession { id: string; level: ImpulseLevel; reverseMode: boolean; switchAcknowledged: boolean; startedAt: string; completedAt: string | null; practicePlan: boolean[]; mainPlan: boolean[]; practice: ImpulseAttempt[]; attempts: ImpulseAttempt[] }
+export interface ImpulseData { active: ImpulseSession | null; sessions: ImpulseSession[] }

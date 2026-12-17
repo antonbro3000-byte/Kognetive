@@ -1,8 +1,10 @@
-import type { ExerciseResult, Profile, ProgramState, ReactionData, ChoiceData } from '../types';
+import type { ExerciseResult, Profile, ProgramState, ReactionData, ChoiceData, ImpulseData } from '../types';
 const prefix = 'mind-performance:';
 function read<T>(key: string, fallback: T): T { try { const value = localStorage.getItem(prefix + key); return value ? JSON.parse(value) as T : fallback; } catch { return fallback; } }
 function write<T>(key: string, value: T): boolean { try { localStorage.setItem(prefix + key, JSON.stringify(value)); return true; } catch { return false; } }
 export const storage = {
+  getImpulse: () => read<ImpulseData>('impulse-control', { active: null, sessions: [] }),
+  saveImpulse: (data: ImpulseData) => write('impulse-control', data),
   getChoice: () => read<ChoiceData>('choice-reaction', { active: null, sessions: [] }),
   saveChoice: (data: ChoiceData) => write('choice-reaction', data),
   getReaction: () => read<ReactionData>('simple-reaction', { active: null, sessions: [] }),
@@ -17,7 +19,9 @@ export const storage = {
     const attempts: ExerciseResult[] = sessions.flatMap(session => session.attempts.filter(a => a.reactionMs !== null).map(a => ({ id: a.id, exerciseId: 'reaction-signal', completedAt: a.completedAt, score: a.reactionMs!, durationSeconds: a.reactionMs! / 1000, difficulty: session.difficulty })));
     const choice = read<ChoiceData>('choice-reaction', { active: null, sessions: [] });
     const choiceResults: ExerciseResult[] = [...choice.sessions, ...(choice.active ? [choice.active] : [])].flatMap(session => session.attempts.filter(a => a.outcome === 'correct' && a.reactionMs !== null).map(a => ({ id: a.id, exerciseId: 'choice-reaction', completedAt: a.completedAt, score: a.reactionMs!, durationSeconds: a.reactionMs! / 1000, difficulty: session.difficulty })));
-    return [...read<ExerciseResult[]>('results', []), ...attempts, ...choiceResults].sort((a,b) => a.completedAt.localeCompare(b.completedAt));
+    const impulse = read<ImpulseData>('impulse-control', { active: null, sessions: [] });
+    const impulseResults: ExerciseResult[] = [...impulse.sessions, ...(impulse.active ? [impulse.active] : [])].flatMap(session => session.attempts.filter(a => a.outcome === 'hit' && a.reactionMs !== null).map(a => ({id:a.id, exerciseId:'impulse-control', completedAt:a.completedAt, score:a.reactionMs!, durationSeconds:a.reactionMs!/1000, difficulty:session.level===1?'beginner':session.level===2?'intermediate':'advanced'})));
+    return [...read<ExerciseResult[]>('results', []), ...attempts, ...choiceResults, ...impulseResults].sort((a,b) => a.completedAt.localeCompare(b.completedAt));
   },
   saveResult: (result: ExerciseResult) => write('results', [...read<ExerciseResult[]>('results', []), result]),
 };

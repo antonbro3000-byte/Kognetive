@@ -12,4 +12,10 @@ export const exercises: ExerciseModule[] = [{
  difficulties:['beginner','intermediate','advanced'], parameters:{practiceAttempts:3,mainAttempts:30,responseLimitMs:4000,minDelayMs:1500,maxDelayMs:10000},
  scoring:{description:'Точность и медианное время правильных ответов.',calculate:(input)=>Number(input)},
  getHistory:()=>storage.getResults().filter(r=>r.exerciseId==='choice-reaction'),
+}, {
+ id:'impulse-control', title:'Контроль импульсов', description:'Реагируй на разрешённый сигнал и сдерживай ответ на запрещённый.', skill:'focus',
+ instructions:['Нажимай на зелёный круг.','Не нажимай на красный круг.','В режиме смены правила дождись сообщения об изменении.'],
+ difficulties:['beginner','intermediate','advanced'], parameters:{practiceSignals:5,mainSignals:40},
+ scoring:{description:'Правильные реакции, пропуски и точность торможения.',calculate:(input)=>Number(input)},
+ getHistory:()=>storage.getResults().filter(r=>r.exerciseId==='impulse-control'),
 }];
