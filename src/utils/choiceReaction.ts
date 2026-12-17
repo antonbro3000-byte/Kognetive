@@ -22,3 +22,19 @@ export function unlocked(difficulty: Difficulty, sessions: ChoiceSession[]) {
  const completed=sessions.filter(s=>s.difficulty===previous && s.completedAt && s.attempts.length===30);
  return completed.some((s,i)=>i>0 && (choiceStats(s.attempts).accuracy??0)>=80 && (choiceStats(completed[i-1].attempts).accuracy??0)>=80);
 }
+
+export const MIN_SIGNAL_DELAY_MS = 1500;
+export const MAX_SIGNAL_DELAY_MS = 10000;
+/** Uniform integer using rejection sampling; no dependence on previous attempts. */
+export function randomInt(exclusiveMax: number): number {
+ if (!Number.isSafeInteger(exclusiveMax) || exclusiveMax < 1 || exclusiveMax > 0x100000000) throw new RangeError('Invalid random range');
+ const range = 0x100000000;
+ const limit = range - (range % exclusiveMax);
+ const sample = new Uint32Array(1);
+ do { crypto.getRandomValues(sample); } while (sample[0] >= limit);
+ return sample[0] % exclusiveMax;
+}
+export function nextChoice(difficulty: Difficulty): { signal: ChoiceSignal; delayMs: number } {
+ const signals = levelSignals[difficulty];
+ return { signal: signals[randomInt(signals.length)], delayMs: MIN_SIGNAL_DELAY_MS + randomInt(MAX_SIGNAL_DELAY_MS - MIN_SIGNAL_DELAY_MS + 1) };
+}

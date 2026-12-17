@@ -9,7 +9,7 @@ export const exercises: ExerciseModule[] = [{
 }, {
  id:'choice-reaction', title:'Реакция с выбором', description:'Распознай сигнал и выбери соответствующее действие.', skill:'reaction',
  instructions:['Запомни соответствие сигналов и кнопок.','Дождись сигнала и выбери действие.','Выполни три ознакомительные и тридцать основных попыток.'],
- difficulties:['beginner','intermediate','advanced'], parameters:{practiceAttempts:3,mainAttempts:30,responseLimitMs:4000},
+ difficulties:['beginner','intermediate','advanced'], parameters:{practiceAttempts:3,mainAttempts:30,responseLimitMs:4000,minDelayMs:1500,maxDelayMs:10000},
  scoring:{description:'Точность и медианное время правильных ответов.',calculate:(input)=>Number(input)},
  getHistory:()=>storage.getResults().filter(r=>r.exerciseId==='choice-reaction'),
 }];
