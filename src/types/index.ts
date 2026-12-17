@@ -34,3 +34,12 @@ export type ImpulseOutcome = 'hit' | 'omission' | 'commission' | 'inhibition';
 export interface ImpulseAttempt { id: string; stage: 'practice' | 'main'; number: number; color: 'green' | 'red'; go: boolean; outcome: ImpulseOutcome; reactionMs: number | null; completedAt: string; reversed: boolean }
 export interface ImpulseSession { id: string; level: ImpulseLevel; reverseMode: boolean; switchAcknowledged: boolean; startedAt: string; completedAt: string | null; practicePlan: boolean[]; mainPlan: boolean[]; practice: ImpulseAttempt[]; attempts: ImpulseAttempt[] }
 export interface ImpulseData { active: ImpulseSession | null; sessions: ImpulseSession[] }
+
+export type PatternKind = 'number' | 'arithmetic' | 'letters' | 'visual' | 'combined';
+export type PatternDifficulty = 'simple' | 'medium' | 'hard';
+export interface PatternFigure { shape: 'circle' | 'square' | 'triangle' | 'diamond'; color: 'lime' | 'blue' | 'coral' | 'yellow'; size: 'small' | 'large'; position: 'left' | 'center' | 'right' }
+export interface PatternOption { id: string; text?: string; figure?: PatternFigure }
+export interface PatternTask { id: string; kind: PatternKind; difficulty: PatternDifficulty; prompt: string; sequence: string[] | PatternFigure[]; options: PatternOption[]; correctId: string; explanation: string; hint: string; timeLimitMs: number }
+export interface PatternAttempt { taskId: string; selectedId: string | null; correct: boolean; timedOut: boolean; elapsedMs: number; hintUsed: boolean; completedAt: string }
+export interface PatternSession { id: string; startedAt: string; completedAt: string | null; tasks: PatternTask[]; attempts: PatternAttempt[]; phase: 'question' | 'paused' | 'feedback'; remainingMs: number; runningSince: number | null; hintUsed: boolean }
+export interface PatternData { active: PatternSession | null; sessions: PatternSession[] }

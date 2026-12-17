@@ -18,4 +18,10 @@ export const exercises: ExerciseModule[] = [{
  difficulties:['beginner','intermediate','advanced'], parameters:{practiceSignals:5,mainSignals:40},
  scoring:{description:'Правильные реакции, пропуски и точность торможения.',calculate:(input)=>Number(input)},
  getHistory:()=>storage.getResults().filter(r=>r.exerciseId==='impulse-control'),
+}, {
+ id:'pattern-search', title:'Поиск закономерностей', description:'Находи правила в числах, буквах и фигурах.', skill:'analysis',
+ instructions:['Определи правило по условию и ряду.','Выбери следующий элемент до истечения времени.','После ответа изучи объяснение.'],
+ difficulties:['beginner','intermediate','advanced'], parameters:{tasks:15,questionsPerLevel:5},
+ scoring:{description:'Точность, время решения, подсказки и ошибки.',calculate:(input)=>Number(input)},
+ getHistory:()=>storage.getResults().filter(r=>r.exerciseId==='pattern-search'),
 }];
