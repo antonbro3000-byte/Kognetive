@@ -54,4 +54,10 @@ export const exercises: ExerciseModule[] = [{
  difficulties:['beginner','intermediate','advanced'],parameters:{displayMs:1400,mainSequences:6,nbackResponses:12},
  scoring:{description:'Точные ответы, правильные элементы, ошибки и время ответа по режимам.',calculate:(input)=>Number(input)},
  getHistory:()=>storage.getResults().filter(r=>r.exerciseId==='working-memory'),
+}, {
+ id:'complex-challenges',title:'Комплексные испытания',description:'Пройди семь связанных этапов и сравни результаты одного сценария.',skill:'analysis',
+ instructions:['Выбери фиксированный сценарий и ознакомься с правилами.','Последовательно пройди семь этапов.','Изучи отдельные показатели и при желании повтори тот же сценарий.'],
+ difficulties:['beginner','intermediate','advanced'],parameters:{stages:7,scenarios:3},
+ scoring:{description:'Раздельные показатели по шести навыкам и финальному заданию.',calculate:(input)=>Number(input)},
+ getHistory:()=>storage.getResults().filter(r=>r.exerciseId==='complex-challenges'),
 }];

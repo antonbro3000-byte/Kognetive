@@ -1,3 +1,4 @@
+import type { ChallengeData } from '../types/challenge';
 import type { MemoryData } from '../types/memory';
 import type { SwitchData } from '../types/switching';
 import type { DecisionData } from '../types/decision';
@@ -7,6 +8,8 @@ const prefix = 'mind-performance:';
 function read<T>(key: string, fallback: T): T { try { const value = localStorage.getItem(prefix + key); return value ? JSON.parse(value) as T : fallback; } catch { return fallback; } }
 function write<T>(key: string, value: T): boolean { try { localStorage.setItem(prefix + key, JSON.stringify(value)); return true; } catch { return false; } }
 export const storage = {
+  getChallenges: () => read<ChallengeData>('complex-challenges', { active: null, sessions: [] }),
+  saveChallenges: (data: ChallengeData) => write('complex-challenges', data),
   getMemory: () => read<MemoryData>('working-memory', { active: null, sessions: [] }),
   saveMemory: (data: MemoryData) => write('working-memory', data),
   getSwitching: () => read<SwitchData>('switching', { active: null, sessions: [] }),
@@ -49,7 +52,9 @@ export const storage = {
     const switchResults:ExerciseResult[] = [...switching.sessions,...(switching.active?[switching.active]:[])].flatMap(session=>session.attempts.filter(a=>a.correct).map(a=>({id:session.id+':'+a.trialId,exerciseId:'switching-thinking',completedAt:a.completedAt,score:Math.round(a.elapsedMs),durationSeconds:a.elapsedMs/1000,difficulty:session.difficulty})));
     const memory=read<MemoryData>('working-memory',{active:null,sessions:[]});
     const memoryResults:ExerciseResult[]=[...memory.sessions,...(memory.active?[memory.active]:[])].flatMap(session=>session.attempts.filter(a=>a.correct&&!session.trials.find(t=>t.id===a.trialId)?.warmup).map(a=>({id:session.id+':'+a.trialId,exerciseId:'working-memory',completedAt:a.completedAt,score:Math.round(a.elapsedMs),durationSeconds:a.elapsedMs/1000,difficulty:session.difficulty})));
-    return [...memoryResults, ...switchResults, ...read<ExerciseResult[]>('results', []), ...attempts, ...choiceResults, ...impulseResults, ...patternResults, ...detectionResults, ...logicResults, ...decisionResults].sort((a,b) => a.completedAt.localeCompare(b.completedAt));
+    const challenges=read<ChallengeData>('complex-challenges',{active:null,sessions:[]});
+    const challengeResults:ExerciseResult[]=[...challenges.sessions,...(challenges.active?[challenges.active]:[])].flatMap(session=>session.results.filter(r=>r.stage===0).map(r=>({id:session.id+':reaction',exerciseId:'complex-challenges',completedAt:r.completedAt??session.completedAt??session.startedAt,score:Math.round(r.elapsedMs),durationSeconds:r.elapsedMs/1000,difficulty:session.scenario.difficulty})));
+    return [...challengeResults, ...memoryResults, ...switchResults, ...read<ExerciseResult[]>('results', []), ...attempts, ...choiceResults, ...impulseResults, ...patternResults, ...detectionResults, ...logicResults, ...decisionResults].sort((a,b) => a.completedAt.localeCompare(b.completedAt));
   },
   saveResult: (result: ExerciseResult) => write('results', [...read<ExerciseResult[]>('results', []), result]),
 };
