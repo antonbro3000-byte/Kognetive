@@ -48,4 +48,10 @@ export const exercises: ExerciseModule[] = [{
  difficulties:['beginner','intermediate','advanced'], parameters:{tasks:24,blocks:4},
  scoring:{description:'Точность, ошибки переключения и разница времени первого и обычных ответов.',calculate:(input)=>Number(input)},
  getHistory:()=>storage.getResults().filter(r=>r.exerciseId==='switching-thinking'),
+}, {
+ id:'working-memory',title:'Рабочая память',description:'Удерживай и обновляй последовательности, символы и позиции.',skill:'memory',
+ instructions:['Выбери режим и уровень.','Пройди тренировочный пример.','Выполни основную серию и изучи результаты.'],
+ difficulties:['beginner','intermediate','advanced'],parameters:{displayMs:1400,mainSequences:6,nbackResponses:12},
+ scoring:{description:'Точные ответы, правильные элементы, ошибки и время ответа по режимам.',calculate:(input)=>Number(input)},
+ getHistory:()=>storage.getResults().filter(r=>r.exerciseId==='working-memory'),
 }];
