@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom';
 import { PatternSearch } from '../src/pages/PatternSearch';
 import { storage } from '../src/services/storage';
-import { generatePatternSession, optionLabel, patternStats } from '../src/utils/patterns';
+import { generatePatternSession, optionLabel, patternStats, patternFingerprint } from '../src/utils/patterns';
 import type { PatternFigure, PatternSession } from '../src/types';
 const seeded=(seed:number)=>(n:number)=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n;};
 const makeSession=():PatternSession=>{const tasks=generatePatternSession(seeded(42));return {id:'run',startedAt:'2026-01-01',completedAt:null,tasks,attempts:[],phase:'paused',remainingMs:tasks[0].timeLimitMs,runningSince:null,hintUsed:false};};
@@ -13,6 +13,14 @@ const mount=()=>render(<MemoryRouter><PatternSearch/></MemoryRouter>);
 beforeEach(()=>{localStorage.clear();vi.useFakeTimers();});
 afterEach(()=>{cleanup();vi.restoreAllMocks();vi.useRealTimers();});
 describe('Генератор закономерностей',()=>{
+ it('produces at least 100 unique problems per kind and difficulty across successive sessions',()=>{
+  const random=seeded(9876);const used:ReturnType<typeof generatePatternSession>=[];const fingerprints=new Set<string>();
+  for(let i=0;i<110;i++){const next=generatePatternSession(random,used);for(const task of next){const key=patternFingerprint(task);expect(fingerprints.has(key)).toBe(false);fingerprints.add(key);}used.push(...next);}
+  for(const difficulty of ['simple','medium','hard'])for(const kind of ['number','arithmetic','letters','visual','combined'])expect(used.filter(t=>t.kind===kind&&t.difficulty===difficulty)).toHaveLength(110);
+ });
+ it('avoids old tasks even when the random source always returns the same value',()=>{
+  const random=()=>0;const first=generatePatternSession(random);const second=generatePatternSession(random,first);const seen=new Set(first.map(patternFingerprint));expect(second.every(t=>!seen.has(patternFingerprint(t)))).toBe(true);
+ });
  it('creates 15 problems in five-per-level order and validates unique answers and options across seeds',()=>{
   for(let seed=1;seed<=150;seed++){const tasks=generatePatternSession(seeded(seed));expect(tasks).toHaveLength(15);
    for(const [idx,difficulty] of ['simple','medium','hard'].entries()) {const group=tasks.slice(idx*5,idx*5+5);expect(group.every(t=>t.difficulty===difficulty)).toBe(true);expect(new Set(group.map(t=>t.kind)).size).toBe(5);}
@@ -27,6 +35,10 @@ describe('Генератор закономерностей',()=>{
  });
 });
 describe('Сессия закономерностей',()=>{
+ it('uses persisted session history to avoid repeats after reopening',()=>{
+  const previous=makeSession();previous.completedAt='2026-01-02';storage.savePatterns({active:null,sessions:[previous]});mount();fireEvent.click(screen.getByText('Начать'));
+  const current=storage.getPatterns().active!;const old=new Set(previous.tasks.map(patternFingerprint));expect(current.tasks).toHaveLength(15);expect(current.tasks.every(t=>!old.has(patternFingerprint(t)))).toBe(true);
+ });
  it('persists hint and answer exactly once and shows the explanation',()=>{
   const s=makeSession();storage.savePatterns({active:s,sessions:[]});mount();fireEvent.click(screen.getByText('Продолжить'));
   act(()=>vi.advanceTimersByTime(1200));fireEvent.click(screen.getByText('Подсказка'));expect(storage.getPatterns().active?.hintUsed).toBe(true);
