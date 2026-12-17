@@ -36,4 +36,10 @@ export const exercises: ExerciseModule[] = [{
  difficulties:['beginner','intermediate','advanced'], parameters:{tasks:10},
  scoring:{description:'Точность, время решения, ошибки и подсказки.',calculate:(input)=>Number(input)},
  getHistory:()=>storage.getResults().filter(r=>r.exerciseId==='logical-thinking'),
+}, {
+ id:'decisions-pressure', title:'Решения под давлением', description:'Анализируй ситуацию и выбирай действие при ограниченном времени.', skill:'decision',
+ instructions:['Изучи ситуацию, факты и ограничения.','Выбери действие и при желании объясни приоритеты.','Сравни последствия и оценку по критериям.'],
+ difficulties:['beginner','intermediate','advanced'], parameters:{scenarios:5,minSeconds:30,maxSeconds:90},
+ scoring:{description:'Четыре критерия по 0–2 балла; скорость решения учитывается отдельно.',calculate:(input)=>Number(input)},
+ getHistory:()=>storage.getResults().filter(r=>r.exerciseId==='decisions-pressure'),
 }];
