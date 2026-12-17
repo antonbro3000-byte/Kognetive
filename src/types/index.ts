@@ -13,3 +13,7 @@ export interface ExerciseModule {
   getHistory: () => ExerciseResult[];
 }
 export interface Profile { name: string; goal: string }
+
+export interface SessionRecord { id: string; planId?: string; title: string; completedAt: string; elapsedSeconds: number; source: 'timer' | 'manual' }
+export interface ActiveSession { planId?: string; title: string; elapsedSeconds: number; runningSince: number | null }
+export interface ProgramState { startDate: string | null; moved: Record<string, string>; sessions: SessionRecord[]; active: ActiveSession | null }
