@@ -1,6 +1,11 @@
 import { storage } from '../services/storage';
 import type { ExerciseModule } from '../types';
 export const exercises: ExerciseModule[] = [{
+ id:'arithmetic',title:'Счёт на время',description:'Обязательное ведущее упражнение: реши все примеры без ограничения времени.',skill:'analysis',
+ instructions:['Выбери уровень и начни серию.','Реши все примеры, указывая остаток при делении.','Заверши серию и посмотри время и ошибки.'],
+ difficulties:['beginner','intermediate','advanced'],parameters:{beginnerTasks:50,intermediateTasks:70,advancedTasks:100},
+ scoring:{description:'Время прохождения и точность.',calculate:(input)=>Number(input)},getHistory:()=>[],
+}, {
  id:'reaction-signal', title:'Простая реакция', description:'Нажми как можно быстрее, когда появится сигнал.', skill:'reaction',
  instructions:['Начни попытку и дождись сигнала.','Нажми на область сигнала, как только она изменит цвет.','Раннее нажатие считается фальстартом и занимает одну попытку.'],
  difficulties:['beginner','intermediate','advanced'], parameters:{minDelayMs:1500,maxDelayMs:5000,beginnerAttempts:10,intermediateAttempts:20,advancedAttempts:30},

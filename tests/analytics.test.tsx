@@ -9,7 +9,7 @@ import { storage } from '../src/services/storage';
 import { challengeScenarios } from '../src/data/challenges';
 import type { AnalyticsSource } from '../src/services/analytics';
 const date=(day:number,hour=12)=>new Date(2026,0,day,hour,0,0).toISOString();
-function empty():AnalyticsSource{return {reaction:{active:null,sessions:[]},choice:{active:null,sessions:[]},impulse:{active:null,sessions:[]},patterns:{active:null,sessions:[]},detect:{active:null,sessions:[]},logic:{active:null,sessions:[]},decisions:{active:null,sessions:[]},switching:{active:null,sessions:[]},memory:{active:null,sessions:[]},challenges:{active:null,sessions:[]},program:{startDate:null,moved:{},sessions:[],active:null}};}
+function empty():AnalyticsSource{return {arithmetic:{active:null,sessions:[]},reaction:{active:null,sessions:[]},choice:{active:null,sessions:[]},impulse:{active:null,sessions:[]},patterns:{active:null,sessions:[]},detect:{active:null,sessions:[]},logic:{active:null,sessions:[]},decisions:{active:null,sessions:[]},switching:{active:null,sessions:[]},memory:{active:null,sessions:[]},challenges:{active:null,sessions:[]},program:{startDate:null,moved:{},sessions:[],active:null}};}
 function dataset():AnalyticsSource{
  const data=empty();const time={startedAt:date(4),completedAt:date(5)};const rates={problem:{points:2,reason:'p'},limits:{points:1,reason:'l'},choice:{points:2,reason:'c'},consequences:{points:1,reason:'e'}};
  const untyped={...data,

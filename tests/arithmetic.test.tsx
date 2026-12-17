@@ -1,0 +1,15 @@
+// @vitest-environment jsdom
+import React from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { Arithmetic } from '../src/pages/Arithmetic';
+import { arithmeticCounts, arithmeticFilled, generateArithmetic, isArithmeticCorrect } from '../src/utils/arithmetic';
+import { storage } from '../src/services/storage';
+import { analyticsSource, buildAnalytics } from '../src/services/analytics';
+beforeEach(()=>localStorage.clear());afterEach(()=>{cleanup();vi.restoreAllMocks();});
+describe('Счёт на время',()=>{
+ it.each(['beginner','intermediate','advanced'] as const)('generates %s examples with valid answers and remainders',level=>{for(let n=0;n<10;n++){const tasks=generateArithmetic(level);expect(tasks).toHaveLength(arithmeticCounts[level]);expect(new Set(tasks.map(t=>`${t.a}${t.op}${t.b}`)).size).toBe(tasks.length);expect(new Set(tasks.map(t=>t.op)).size).toBe(4);expect(tasks.some(t=>t.remainder!==null)).toBe(true);for(const t of tasks){if(t.op==='÷'){expect(t.b).toBeGreaterThan(0);expect(t.a).toBe(t.answer*t.b+(t.remainder??0));if(t.remainder!==null)expect(t.remainder).toBeLessThan(t.b);}else expect(t.answer).toBe(t.op==='+'?t.a+t.b:t.op==='-'?t.a-t.b:t.a*t.b);}}});
+ it('requires both quotient and remainder, and accepts zero',()=>{const t={a:7,b:3,op:'÷' as const,answer:2,remainder:1};expect(arithmeticFilled(t,{value:'2',remainder:''})).toBe(false);expect(isArithmeticCorrect(t,{value:'2',remainder:'0'})).toBe(false);expect(isArithmeticCorrect(t,{value:'2',remainder:'1'})).toBe(true);expect(arithmeticFilled({...t,remainder:null},{value:'0',remainder:''})).toBe(true);});
+ it('persists progress, requires every answer and saves time and errors in analytics',()=>{vi.spyOn(Date,'now').mockReturnValue(Date.parse('2026-01-01T00:00:00Z'));const view=render(<MemoryRouter><Arithmetic/></MemoryRouter>);fireEvent.click(screen.getByRole('button',{name:'Начать счёт'}));expect(storage.getArithmetic().active?.tasks).toHaveLength(50);expect((screen.getByRole('button',{name:'Завершить и проверить'}) as HTMLButtonElement).disabled).toBe(true);fireEvent.change(screen.getByLabelText('Ответ на пример 1'),{target:{value:'0'}});view.unmount();render(<MemoryRouter><Arithmetic/></MemoryRouter>);expect((screen.getByLabelText('Ответ на пример 1') as HTMLInputElement).value).toBe('0');const active=storage.getArithmetic().active!;active.tasks.forEach((t,i)=>{fireEvent.change(screen.getByLabelText(`Ответ на пример ${i+1}`),{target:{value:String(i===0?t.answer+1:t.answer)}});if(t.remainder!==null)fireEvent.change(screen.getByLabelText(`Остаток примера ${i+1}`),{target:{value:String(t.remainder)}});});fireEvent.click(screen.getByRole('button',{name:'Завершить и проверить'}));expect(storage.getArithmetic().sessions).toHaveLength(1);expect(screen.getByText('49 / 50')).toBeTruthy();const row=buildAnalytics(analyticsSource()).rows.find(r=>r.exerciseId==='arithmetic');expect(row?.correct).toBe(49);expect(row?.errors).toBe(1);expect(row?.reactionMs).toBeNull();});
+});

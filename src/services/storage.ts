@@ -1,3 +1,4 @@
+import type { ArithmeticData } from '../utils/arithmetic';
 import type { ChallengeData } from '../types/challenge';
 import type { MemoryData } from '../types/memory';
 import type { SwitchData } from '../types/switching';
@@ -8,6 +9,8 @@ const prefix = 'mind-performance:';
 function read<T>(key: string, fallback: T): T { try { const value = localStorage.getItem(prefix + key); return value ? JSON.parse(value) as T : fallback; } catch { return fallback; } }
 function write<T>(key: string, value: T): boolean { try { localStorage.setItem(prefix + key, JSON.stringify(value)); return true; } catch { return false; } }
 export const storage = {
+  getArithmetic: () => read<ArithmeticData>('arithmetic', {active:null,sessions:[]}),
+  saveArithmetic: (data:ArithmeticData) => write('arithmetic', data),
   getChallenges: () => read<ChallengeData>('complex-challenges', { active: null, sessions: [] }),
   saveChallenges: (data: ChallengeData) => write('complex-challenges', data),
   getMemory: () => read<MemoryData>('working-memory', { active: null, sessions: [] }),
