@@ -7,7 +7,7 @@ export interface ExerciseModule {
   description: string;
   skill: Skill;
   instructions: string[];
-  difficulties: Difficulty[];
+  difficulties: (Difficulty | 'hard')[];
   parameters: Record<string, string | number | boolean>;
   scoring: { description: string; calculate: (input: unknown) => number };
   getHistory: () => ExerciseResult[];

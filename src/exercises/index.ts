@@ -3,7 +3,7 @@ import type { ExerciseModule } from '../types';
 export const exercises: ExerciseModule[] = [{
  id:'arithmetic',title:'Счёт на время',description:'Обязательное ведущее упражнение: реши все примеры без ограничения времени.',skill:'analysis',
  instructions:['Выбери уровень и начни серию.','Реши все примеры, указывая остаток при делении.','Заверши серию и посмотри время и ошибки.'],
- difficulties:['beginner','intermediate','advanced'],parameters:{beginnerTasks:50,intermediateTasks:70,advancedTasks:100},
+ difficulties:['beginner','intermediate','advanced','hard'],parameters:{beginnerTasks:50,intermediateTasks:70,advancedTasks:100,hardTasks:30},
  scoring:{description:'Время прохождения и точность.',calculate:(input)=>Number(input)},getHistory:()=>[],
 }, {
  id:'reaction-signal', title:'Простая реакция', description:'Нажми как можно быстрее, когда появится сигнал.', skill:'reaction',
