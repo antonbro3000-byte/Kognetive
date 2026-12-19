@@ -1,0 +1,1 @@
+export function pluralSessions(n: number) { const last = n % 10, lastTwo = n % 100; return last === 1 && lastTwo !== 11 ? 'тренировка' : last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'тренировки' : 'тренировок'; }
